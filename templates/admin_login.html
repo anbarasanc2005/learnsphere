@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login — LearnSphere{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container" style="max-width: 480px;">
+        <div class="about-surface p-4">
+            <div class="text-center mb-4">
+                <span class="brand-symbol mb-2 d-inline-flex"><i class="bi bi-shield-lock-fill"></i></span>
+                <h2 class="fw-bold mt-2">Admin Portal</h2>
+                <p class="text-muted small">Restricted access — administrators only</p>
+            </div>
+            <form method="POST" action="{{ url_for('admin_login') }}">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Admin Username</label>
+                    <input type="text" name="username" class="form-control p-3" required autofocus placeholder="admin">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Admin Password</label>
+                    <input type="password" name="password" class="form-control p-3" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-hero-primary w-100">Login to Admin Dashboard</button>
+            </form>
+            <p class="text-center mt-3 small text-muted">
+                Default admin: <strong>admin</strong> / <strong>admin123</strong>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

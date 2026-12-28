@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — LearnSphere{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">YOUR WORKSPACE</span>
+                <h2>Hello, {{ current_user.name or current_user.username }}</h2>
+                <p>Role: <strong>{{ current_user.role|capitalize }}</strong></p>
+            </div>
+            {% if current_user.role in ('instructor', 'admin', 'teacher') %}
+            <a href="{{ url_for('create_course') }}" class="btn btn-hero-primary">
+                + Create Course
+            </a>
+            {% elif current_user.role == 'student' %}
+            <a href="{{ url_for('courses_list') }}" class="btn btn-hero-primary">
+                Browse All Courses →
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="row g-3 mb-5">
+            {% if current_user.role == 'student' %}
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">MY ENROLLMENTS</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.my_enrollments }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">AVAILABLE COURSES</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.total_courses }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">PLATFORM USERS</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.total_users }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">TOTAL ENROLLMENTS</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.total_enrollments }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">MY COURSES</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.my_courses }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">TOTAL COURSES</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.total_courses }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">PLATFORM USERS</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.total_users }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">TOTAL ENROLLMENTS</div>
+                    <div class="fs-2 fw-bold text-success">{{ stats.total_enrollments }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- INSTRUCTOR COURSE LIST -->
+        {% if current_user.role in ('instructor', 'admin', 'teacher') %}
+        <h3 class="mb-3">My Courses</h3>
+        <div class="row g-4">
+            {% for c in courses %}
+            <div class="col-md-6 col-lg-4">
+                <div class="course-tile h-100">
+                    <div class="course-art course-art-{{ loop.index0 % 3 }}">
+                        <span class="course-art-category">{{ c.category or 'General' }}</span>
+                        <i class="bi bi-book course-art-icon"></i>
+                    </div>
+                    <div class="course-tile-body">
+                        <div class="course-meta-top">
+                            <span class="course-level">{{ c.level or 'Beginner' }}</span>
+                            <span>{{ c.lesson_count }} lessons</span>
+                        </div>
+                        <h3>
+                            <a href="{{ url_for('course_detail', course_id=c.id) }}">{{ c.title }}</a>
+                        </h3>
+                        <p>{{ (c.description or 'No description.')|truncate(100) }}</p>
+                        <div class="course-tile-footer">
+                            <span>🔥 {{ c.enrollments|length }} enrolled</span>
+                            <a href="{{ url_for('course_detail', course_id=c.id) }}">Manage →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="empty-courses">
+                    <h3>No courses created yet</h3>
+                    <p>Click "+ Create Course" above to publish your first course.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- STUDENT ENROLLED LIST -->
+        {% elif current_user.role == 'student' %}
+        <h3 class="mb-3">My Enrolled Courses</h3>
+        <div class="row g-4">
+            {% for e in enrollments %}
+            <div class="col-md-6 col-lg-4">
+                <div class="course-tile h-100">
+                    <div class="course-tile-body">
+                        <span class="course-level">{{ e.course.level if e.course else 'Beginner' }}</span>
+                        <h3 class="mt-2">
+                            <a href="{{ url_for('course_detail', course_id=e.course_id) }}">
+                                {{ e.course.title if e.course else 'Course' }}
+                            </a>
+                        </h3>
+                        <p>Enrolled on {{ e.enrolled_at.strftime('%b %d, %Y') }}</p>
+                        <div class="course-tile-footer">
+                            <a href="{{ url_for('course_detail', course_id=e.course_id) }}">Continue Learning →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="empty-courses">
+                    <h3>You haven't enrolled yet</h3>
+                    <p>Explore the available courses and start learning today.</p>
+                    <a href="{{ url_for('courses_list') }}" class="btn btn-hero-primary mt-2">
+                        Browse All Courses →
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

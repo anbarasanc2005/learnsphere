@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Edit Course — LearnSphere{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-4">✏️ Edit Course</h3>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Title *</label>
+                        <input type="text" name="title" class="form-control" value="{{ course.title }}" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select name="category" class="form-select">
+                                {% for cat in ['Programming', 'Design', 'Business', 'Science', 'Language', 'General'] %}
+                                <option value="{{ cat }}" {% if course.category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Level</label>
+                            <select name="level" class="form-select">
+                                {% for lvl in ['Beginner', 'Intermediate', 'Advanced'] %}
+                                <option value="{{ lvl }}" {% if course.level == lvl %}selected{% endif %}>{{ lvl }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="4">{{ course.description or '' }}</textarea>
+                    </div>
+                    <button class="btn btn-primary">Save Changes</button>
+                    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

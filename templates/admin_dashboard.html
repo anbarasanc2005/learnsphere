@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — LearnSphere{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">ADMIN CONTROL PANEL</span>
+                <h2>Admin Dashboard</h2>
+                <p>Manage students, teachers, activations, and teacher login accounts.</p>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="row g-3 mb-5">
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">STUDENTS</div>
+                    <div class="fs-2 fw-bold text-success">{{ students|length }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">TEACHERS</div>
+                    <div class="fs-2 fw-bold text-success">{{ teachers|length }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">ACTIVE TEACHERS</div>
+                    <div class="fs-2 fw-bold text-success">{{ active_teachers }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="course-tile p-3 text-center">
+                    <div class="section-eyebrow">TOTAL COURSES</div>
+                    <div class="fs-2 fw-bold text-success">{{ total_courses }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREATE TEACHER LOGIN -->
+        <div class="about-benefits p-4 mb-5">
+            <h4 class="fw-bold mb-3">➕ Create Teacher Login Access</h4>
+            <form method="POST" action="{{ url_for('admin_create_teacher') }}" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Username *</label>
+                    <input type="text" name="username" class="form-control" required placeholder="teacher1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Full Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Anbarasan">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Email *</label>
+                    <input type="email" name="email" class="form-control" required placeholder="teacher@example.com">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Password *</label>
+                    <input type="password" name="password" class="form-control" required minlength="6" placeholder="pass123">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-hero-primary">Create Teacher Account</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TEACHERS TABLE -->
+        <h4 class="fw-bold mb-3">👨‍🏫 Registered Teachers</h4>
+        <div class="course-tile p-3 mb-5 overflow-auto">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in teachers %}
+                    <tr>
+                        <td>#{{ t.id }}</td>
+                        <td><strong>{{ t.username }}</strong></td>
+                        <td>{{ t.name or '—' }}</td>
+                        <td>{{ t.email }}</td>
+                        <td>
+                            {% if t.is_active_account %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Deactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_toggle_teacher', teacher_id=t.id) }}" class="d-inline">
+                                <button type="submit" class="btn btn-sm {% if t.is_active_account %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                    {% if t.is_active_account %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin_delete_teacher', teacher_id=t.id) }}" class="d-inline" onsubmit="return confirm('Delete this teacher and their courses?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-muted text-center py-4">No teachers registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- STUDENTS TABLE -->
+        <h4 class="fw-bold mb-3">🎓 Registered Students</h4>
+        <div class="course-tile p-3 overflow-auto">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>#{{ s.id }}</td>
+                        <td><strong>{{ s.username }}</strong></td>
+                        <td>{{ s.name or '—' }}</td>
+                        <td>{{ s.email }}</td>
+                        <td>{{ s.created_at.strftime('%b %d, %Y') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-muted text-center py-4">No students registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

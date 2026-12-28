@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Create Course — LearnSphere{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container" style="max-width: 720px;">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">INSTRUCTOR PANEL</span>
+                <h2>Create New Course</h2>
+                <p>Fill in the details below to publish a new course.</p>
+            </div>
+        </div>
+
+        <div class="about-benefits p-4">
+            <form method="POST" action="{{ url_for('create_course') }}">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Course Title *</label>
+                    <input type="text" name="title" class="form-control p-3" required autofocus placeholder="e.g. Python Basics">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Category</label>
+                        <select name="category" class="form-select p-3">
+                            <option value="Programming">Programming</option>
+                            <option value="Design">Design</option>
+                            <option value="Business">Business</option>
+                            <option value="Science">Science</option>
+                            <option value="Learning">General</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Level</label>
+                        <select name="level" class="form-select p-3">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea name="description" class="form-control p-3" rows="4" placeholder="What will students learn?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-hero-primary">Create Course</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-hero-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

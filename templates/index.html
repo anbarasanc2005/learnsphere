@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}
+LearnSphere - Learn, Practice and Grow
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero-cover">
+    <div class="hero-pattern"></div>
+
+    <div class="container hero-content">
+        <div class="row align-items-center gy-4">
+
+            <!-- LEFT CONTENT -->
+            <div class="col-lg-6 hero-text">
+                <div class="hero-eyebrow">LEARN TODAY. LEAD TOMORROW.</div>
+
+                <h1>
+                    Up Your <em>Skills</em><br>
+                    To Advance Your<br>
+                    <em>Career</em> Path
+                </h1>
+
+                <p class="hero-description">
+                    Learn programming, design, business and new
+                    technologies with practical online courses.
+                    Develop your skills and move closer to your goals.
+                </p>
+
+                <div class="hero-actions">
+                    {% if current_user.is_authenticated %}
+                        <a href="#courses" class="btn btn-hero-primary">
+                            View Courses <i class="bi bi-arrow-down"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-hero-primary">
+                            Get Started <i class="bi bi-arrow-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- RIGHT IMAGE -->
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="visual-ring ring-a"></div>
+                    <div class="visual-ring ring-b"></div>
+                    <div class="visual-green-circle"></div>
+
+                    <img class="hero-student"
+                         src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=85"
+                         alt="Digital learning with laptop and play icon">
+
+                    <div class="visual-card visual-card-courses">
+                        <span class="visual-card-icon"><i class="bi bi-laptop"></i></span>
+                        <span><strong>Learn by doing</strong><small>Video lessons and practice</small></span>
+                    </div>
+
+                    <div class="visual-card visual-card-progress">
+                        <span class="mini-progress"><i class="bi bi-arrow-up-right"></i></span>
+                        <span><strong>Keep growing</strong><small>Track your learning</small></span>
+                    </div>
+
+                    <div class="visual-card visual-card-tutor">
+                        <span class="visual-card-icon"><i class="bi bi-award"></i></span>
+                        <span><strong>Earn certificates</strong><small>Celebrate your progress</small></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FEATURE BAR -->
+    <div class="container hero-feature-bar">
+        <div><i class="bi bi-lightbulb-fill"></i><span>Public Speaking</span></div>
+        <div><i class="bi bi-briefcase-fill"></i><span>Career Oriented</span></div>
+        <div><i class="bi bi-palette-fill"></i><span>Creative Thinking</span></div>
+        <div><i class="bi bi-graph-up-arrow"></i><span>Personal Growth</span></div>
+    </div>
+</section>
+
+<!-- POPULAR COURSES SECTION (Teacher courses shown to student) -->
+{% if courses %}
+<section class="course-section section-padding" id="courses">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">CHOOSE YOUR NEXT SKILL</span>
+                <h2>Explore Popular Courses</h2>
+                <p>Find a course that matches your interests.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for course in courses %}
+            <div class="col-md-6 col-lg-4">
+                <div class="course-tile h-100">
+                    <div class="course-art course-art-{{ loop.index0 % 3 }}">
+                        <span class="course-art-category">{{ course.category or 'Learning' }}</span>
+                        {% if loop.index0 % 3 == 0 %}
+                            <i class="bi bi-code-slash course-art-icon"></i>
+                        {% elif loop.index0 % 3 == 1 %}
+                            <i class="bi bi-palette course-art-icon"></i>
+                        {% else %}
+                            <i class="bi bi-graph-up-arrow course-art-icon"></i>
+                        {% endif %}
+                    </div>
+                    <div class="course-tile-body">
+                        <div class="course-meta-top">
+                            <span class="course-level">{{ course.level or 'Beginner' }}</span>
+                            <span><i class="bi bi-play-btn"></i> {{ course.lesson_count }} lessons</span>
+                        </div>
+                        <h3>
+                            <a href="{{ url_for('course_detail', course_id=course.id) }}">{{ course.title }}</a>
+                        </h3>
+                        <p>{{ (course.description or 'No description.')|truncate(120) }}</p>
+                        <div class="course-tile-footer">
+                            <span>By {{ course.instructor_name }}</span>
+                            <a href="{{ url_for('course_detail', course_id=course.id) }}">
+                                View course <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ABOUT SECTION -->
+<section class="about-section section-padding" id="about">
+    <div class="container">
+        <div class="about-surface">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="section-eyebrow">A BETTER WAY TO LEARN</span>
+                    <h2>Build knowledge.<br><span>Build your future.</span></h2>
+                    <p>
+                        LearnSphere makes online learning simple and organised.
+                        Explore courses, study lessons, practise your skills and
+                        track your progress.
+                    </p>
+                </div>
+                <div class="col-lg-5">
+                    <div class="about-benefits">
+                        <div><span>01</span><section><strong>Learn at your pace</strong><small>Study whenever you want.</small></section></div>
+                        <div><span>02</span><section><strong>Practise your skills</strong><small>Improve through practical lessons.</small></section></div>
+                        <div><span>03</span><section><strong>Track your progress</strong><small>Follow your learning journey.</small></section></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ SECTION -->
+<section class="faq-section section-padding" id="faq">
+    <div class="container faq-container">
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">NEED A HAND?</span>
+                <h2>Frequently Asked Questions</h2>
+                <p>Find answers to common questions.</p>
+            </div>
+        </div>
+        <div class="accordion premium-accordion" id="learnSphereFaq">
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#faqOne">What is LearnSphere?</button>
+                </h3>
+                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#learnSphereFaq">
+                    <div class="accordion-body">LearnSphere is an online learning platform where students can explore courses, study lessons and track their progress.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faqTwo">How can I join a course?</button>
+                </h3>
+                <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#learnSphereFaq">
+                    <div class="accordion-body">Create a student account, browse courses and select the course you want to learn.</div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faqThree">Can I become an instructor?</button>
+                </h3>
+                <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#learnSphereFaq">
+                    <div class="accordion-body">Yes. Register with an instructor account to create and publish courses.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BOTTOM CTA -->
+<section class="bottom-cta">
+    <div class="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+        <div>
+            <span>MAKE TODAY COUNT</span>
+            <h2>Ready to learn something new?</h2>
+            <p>Start building skills that can take you further.</p>
+        </div>
+        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg rounded-pill px-4">
+            Create Free Account <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+</section>
+
+{% endblock %}
