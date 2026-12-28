@@ -31,7 +31,7 @@ def admin_required(f):
     return decorated
 
 
-# ---------- FORCE DB CREATION + ADMIN SEED ON STARTUP (Works with Gunicorn) ----------
+# ---------- ENSURE DB TABLES + ADMIN EXIST ON STARTUP (Works with Gunicorn/Render) ----------
 with app.app_context():
     db.create_all()
     if not User.query.filter_by(username="admin").first():
@@ -45,7 +45,6 @@ with app.app_context():
         admin.set_password("admin123")
         db.session.add(admin)
         db.session.commit()
-        print("Admin seeded -> username: admin | password: admin123")
 
 
 # ---------- HOME ----------
@@ -69,6 +68,8 @@ def admin_login():
         return redirect(url_for("admin_dashboard"))
 
     if request.method == "POST":
+        with app.app_context():
+            db.create_all()
         username = request.form["username"].strip()
         password = request.form["password"]
         user = User.query.filter_by(username=username).first()
@@ -90,6 +91,8 @@ def register():
     if current_user.is_authenticated:
         return redirect(url_for("dashboard"))
     if request.method == "POST":
+        with app.app_context():
+            db.create_all()
         username = request.form["username"].strip()
         email = request.form["email"].strip().lower()
         password = request.form["password"]
@@ -118,6 +121,10 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for("dashboard"))
     if request.method == "POST":
+        # Guarantee tables exist before querying
+        with app.app_context():
+            db.create_all()
+
         username = request.form["username"].strip()
         password = request.form["password"]
         user = User.query.filter_by(username=username).first()
