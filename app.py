@@ -31,6 +31,23 @@ def admin_required(f):
     return decorated
 
 
+# ---------- FORCE DB CREATION + ADMIN SEED ON STARTUP (Works with Gunicorn) ----------
+with app.app_context():
+    db.create_all()
+    if not User.query.filter_by(username="admin").first():
+        admin = User(
+            username="admin",
+            name="Super Admin",
+            email="admin@learnsphere.local",
+            role="admin",
+            is_active_account=True,
+        )
+        admin.set_password("admin123")
+        db.session.add(admin)
+        db.session.commit()
+        print("Admin seeded -> username: admin | password: admin123")
+
+
 # ---------- HOME ----------
 @app.route("/")
 def home():
@@ -67,7 +84,7 @@ def admin_login():
     return render_template("admin_login.html")
 
 
-# ---------- NORMAL USER LOGIN (Student / Teacher only) ----------
+# ---------- REGISTER ----------
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -95,6 +112,7 @@ def register():
     return render_template("register.html")
 
 
+# ---------- STUDENT / TEACHER LOGIN ----------
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -232,7 +250,6 @@ def course_detail(course_id):
     )
 
 
-# ---------- ENROLL ----------
 @app.route("/enroll/<int:course_id>", methods=["POST"])
 @login_required
 def enroll(course_id):
@@ -251,7 +268,7 @@ def enroll(course_id):
     return redirect(url_for("course_detail", course_id=course_id))
 
 
-# ---------- TEACHER / INSTRUCTOR ----------
+# ---------- TEACHER ----------
 @app.route("/instructor/courses")
 @login_required
 def instructor_courses():
@@ -365,7 +382,7 @@ def delete_lesson(lesson_id):
     return redirect(url_for("course_detail", course_id=course.id))
 
 
-# ---------- TEACHER: ASSESSMENTS ----------
+# ---------- ASSESSMENTS ----------
 @app.route("/teacher/course/<int:course_id>/test/create", methods=["POST"])
 @login_required
 def create_test(course_id):
@@ -508,18 +525,4 @@ def profile():
 
 
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-        if not User.query.filter_by(username="admin").first():
-            admin = User(
-                username="admin",
-                name="Super Admin",
-                email="admin@learnsphere.local",
-                role="admin",
-                is_active_account=True,
-            )
-            admin.set_password("admin123")
-            db.session.add(admin)
-            db.session.commit()
-            print("Admin seeded -> username: admin | password: admin123")
     app.run(debug=True)
